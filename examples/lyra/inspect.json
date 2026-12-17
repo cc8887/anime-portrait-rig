@@ -1,0 +1,13 @@
+{
+  "scene_prefix": "01 ",
+  "face": "Face   |   Expression controls",
+  "rig": "LYRA_RIG",
+  "skin_collection": "LYRA   |   星涟",
+  "cheek": {"face_attribute":"Cheek triangles","edge_attribute":"Cheek flow","sides":2},
+  "camera_order": true,
+  "layers": {
+    "R":{"white":"Sclera • triangle shell.R","iris":"Iris.R | radial 48","glints":["Catchlight 1.R","Catchlight 2.R"]},
+    "L":{"white":"Sclera • triangle shell.L","iris":"Iris.L | radial 48","glints":["Catchlight 1.L","Catchlight 2.L"]}
+  },
+  "frames": [1,16,42,52,65,100,120]
+}
