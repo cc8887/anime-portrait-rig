@@ -1,0 +1,138 @@
+{
+  "blender": "4.3.2",
+  "file": "Portrait.blend",
+  "head": "Face  |  主网格",
+  "frame": 1,
+  "skin": 0,
+  "base": {
+    "vertices": 2526,
+    "faces": 2572,
+    "quads_checked": 2116,
+    "boundary": 0,
+    "other_nonmanifold": 0,
+    "tiny": 0,
+    "folds": []
+  },
+  "profile": {
+    "levels": [
+      0.669,
+      0.721
+    ],
+    "automatic": true,
+    "lateral": 0.27,
+    "span_xyz": [
+      2.052836298942566,
+      2.503772497177124,
+      2.8007078170776367
+    ],
+    "bounds": [
+      [
+        -1.0264180898666382,
+        -1.2641512155532837,
+        -1.418796181678772
+      ],
+      [
+        1.0264182090759277,
+        1.2396212816238403,
+        1.3819116353988647
+      ]
+    ],
+    "delta_percent_H": [
+      7.792086844152815,
+      1.1903955215876025,
+      1.1904295727767553
+    ],
+    "ratio": [
+      0.15276979651232658,
+      0.15277416648276376
+    ]
+  },
+  "active_actions": [
+    "00  |  设定图表情  ·  Expressions"
+  ],
+  "checked_frames": [
+    1
+  ],
+  "unique_shapes": 1,
+  "oral": [
+    "舌  |  tongue",
+    "上齿弓",
+    "下齿弓"
+  ],
+  "contacts": {},
+  "driver_count": 79,
+  "invalid_drivers": {},
+  "warnings": [],
+  "views": [
+    {
+      "style": "color",
+      "angle": 0,
+      "file": "color_000.png"
+    },
+    {
+      "style": "color",
+      "angle": 15,
+      "file": "color_015.png"
+    },
+    {
+      "style": "color",
+      "angle": 30,
+      "file": "color_030.png"
+    },
+    {
+      "style": "color",
+      "angle": 45,
+      "file": "color_045.png"
+    },
+    {
+      "style": "color",
+      "angle": 60,
+      "file": "color_060.png"
+    },
+    {
+      "style": "color",
+      "angle": 75,
+      "file": "color_075.png"
+    },
+    {
+      "style": "color",
+      "angle": 90,
+      "file": "color_090.png"
+    },
+    {
+      "style": "clay",
+      "angle": 0,
+      "file": "clay_000.png"
+    },
+    {
+      "style": "clay",
+      "angle": 15,
+      "file": "clay_015.png"
+    },
+    {
+      "style": "clay",
+      "angle": 30,
+      "file": "clay_030.png"
+    },
+    {
+      "style": "clay",
+      "angle": 45,
+      "file": "clay_045.png"
+    },
+    {
+      "style": "clay",
+      "angle": 60,
+      "file": "clay_060.png"
+    },
+    {
+      "style": "clay",
+      "angle": 75,
+      "file": "clay_075.png"
+    },
+    {
+      "style": "clay",
+      "angle": 90,
+      "file": "clay_090.png"
+    }
+  ]
+}

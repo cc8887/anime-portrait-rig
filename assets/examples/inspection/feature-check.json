@@ -1,0 +1,29 @@
+{
+  "coordinates": "1344x756 sheet. Profile x in page, front x from midline. z down. Mouth ink boxes = [x0, z0, x1, z1, width, height]. Including visible outline.",
+  "method": "Same orthographic close-ups, 12 samples per sheet unit on each axis. Alpha > 127. Mouth G < 180. Teeth G > 240 within the central upper lip opening. Seam check samples profile alpha in the box 203.6 < x < 206 and 424 < z < 425.9.",
+  "V3": {
+    "profile_nose_tip": [
+      191.62,
+      405.04
+    ],
+    "profile_background_pixels_inside_seam": 0,
+    "neutral_ink_bounds": [
+      -11.88,
+      424.12,
+      11.79,
+      425.46,
+      23.67,
+      1.33
+    ],
+    "neutral_centre_z": 425.29,
+    "laugh_ink_bounds": [
+      -17.29,
+      418.71,
+      17.29,
+      434.21,
+      34.58,
+      15.5
+    ],
+    "laugh_central_teeth_height": 2.5
+  }
+}

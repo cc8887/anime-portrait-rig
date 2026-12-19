@@ -1,0 +1,7 @@
+stage,pose,point,view,yaw,elevation,cx,cy,scale,u,v,weight,role
+S03,rest,tip,front,0,0,300,300,500,300,405,1,fit
+S03,rest,tip,side,90,0,900,300,500,675,405,1,fit
+S03,rest,tip,threequarter,45,0,300,300,500,142,405,1,check
+S03,rest,inner_corner.L,front,0,0,300,300,500,353,370,1,fit
+S03,rest,inner_corner.L,side,90,0,900,300,500,718,372,0.6,fit
+S03,rest,ear.hidden,front,0,0,300,300,500,550,423,1,fit

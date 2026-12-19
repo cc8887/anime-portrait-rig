@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>栗棕短发 · 三维头像 v3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5f2;color:#322d35;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{width:min(1100px,100%);margin:auto;padding:0 26px;display:flex;flex-direction:column;min-height:100svh}
+header,footer,.row,.ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:24px 0 18px;border-bottom:1px solid #dcd4d0}h1{margin:0;font-size:23px;letter-spacing:.07em}small,.note{font-size:13px;color:#77666b}.sm{display:inline-block;padding:4px 11px;background:#efe4e3;font-size:12px;letter-spacing:.09em;border-radius:10px;color:#77454b}
+.stage{position:relative;flex:1;min-height:330px;height:58svh;max-height:826px}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#state{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:14px}
+.ctrl{padding:14px 0;flex-wrap:wrap;border-top:1px solid #ded3d1}
+.row{gap:5px;flex-wrap:wrap;justify-content:flex-start}.lab{font-size:14px;color:#785457;margin-right:10px;font-weight:600}
+button{font:inherit;cursor:pointer;color:#352e36;font-size:14px;border:1px solid transparent;background:none;padding:8px 13px;line-height:1.4;border-radius:7px}
+button:hover{background:#eddfde}button[aria-pressed=true]{background:#74414b;color:white}
+.action{border-color:#d9c7c3;background:#fffaf8}
+#zoom{display:flex;align-items:center;gap:6px}#zoom button{width:36px;height:36px;padding:0;font-weight:bold}
+#info{font:500 13px monospace;color:#875b62;position:absolute;top:16px;left:0;pointer-events:none}
+footer{border-top:1px solid #ded3d1;color:#795b61;padding:16px 0 21px;line-height:1.5;font-size:12px}
+@media(max-width:700px){main{padding:0 14px}header{padding:16px 0 13px}h1{font-size:20px}button{padding:7px 8px;font-size:13px}.row{gap:2px}.ctrl{padding:9px 0;gap:7px}.lab{font-size:13px;margin-right:3px}#info{font-size:10px;top:8px}.sm{display:none}.stage{max-height:62svh}footer{padding:9px 0;font-size:11px}#zoom button{height:31px;width:31px}}
+</style></head><body><main>
+<header><div class="row"><h1>栗棕短发</h1><span class="sm">鼻唇修订版 &nbsp; v3</span></div><div class="row"><button class="action" id="rotate">自动转面</button><button class="action" id="reset">复位</button></div></header>
+<div class="stage"><canvas aria-label="可交互的三维模型" id="canvas"></canvas><div id="info"></div><div id="state">正在载入本地模型…</div></div>
+<div class="ctrl"><div class="row" id="angles"><span class="lab">视角</span></div><div class="row"><button class="action" id="hair">隐藏头发</button><button class="action" id="detail">鼻唇特写</button><div id="zoom"><button class="action" id="minus" aria-label="缩小">−</button><button class="action" id="plus" aria-label="放大">＋</button></div></div></div>
+<div class="ctrl"><div class="row" id="poses"><span class="lab">表情</span></div><button class="action" id="play">播放表情</button></div>
+<footer><span>拖动查看角度，滚轮或双指缩放</span><span>离线模型 &nbsp; / &nbsp; WebGL 2</span></footer>
+</main><script>
+'use strict'
+const get=x=>document.getElementById(x),c=get('canvas'),gl=c.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true})
+const views=[['正面',0,0],['斜侧',45,0],['60°',60,0],['侧面',90,0],['另一侧',270,0],['背面',180,0],['顶视',0,90]]
+let yaw=90,pitch=0,zoom=1,hair=true,preset=0,rotate=false,play=false,started=0,prev=0,currently=0,items=[]
+function flags(){document.querySelectorAll('#angles button').forEach((n,i)=>n.setAttribute('aria-pressed',Math.abs(yaw-views[i][1])<.1&&Math.abs(pitch-views[i][2])<.1));document.querySelectorAll('#poses button').forEach((n,i)=>n.setAttribute('aria-pressed',!play&&preset==i))
+get('detail').textContent=zoom>1.9?'查看全貌':'鼻唇特写';get('play').textContent=play?'停止表情':'播放表情';get('rotate').textContent=rotate?'停止转面':'自动转面';get('hair').textContent=hair?'隐藏头发':'显示头发'
+}
+function control(id,name,action){let el=document.createElement('button');el.textContent=name;el.onclick=()=>{action();refresh()};get(id).appendChild(el)}
+views.forEach(([name,a,b])=>control('angles',name,()=>{yaw=a;pitch=b;rotate=false}))
+;['自然','微笑','委屈','张口笑','闭眼'].forEach((name,j)=>control('poses',name,()=>{play=false;preset=j}))
+function bind(id,f){get(id).onclick=()=>{f();refresh()}}
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
+function scale(t){zoom=clamp(zoom*t,.74,2.7)}
+bind('plus',()=>scale(1.2));bind('minus',()=>scale(1/1.2));bind('reset',()=>{play=rotate=false;yaw=pitch=preset=0;zoom=1;hair=true})
+bind('detail',()=>{zoom=zoom>1.9?1:2.45});bind('hair',()=>hair=!hair);bind('rotate',()=>{rotate=!rotate;pitch=0});bind('play',()=>{play=!play;started=performance.now();preset=0})
+let drag=new Map()
+function dist(){const [a,b]=Array.from(drag.values());return Math.hypot(a[0]-b[0],a[1]-b[1])}
+c.onpointerdown=e=>{rotate=false;c.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);flags()}
+c.onpointermove=e=>{if(!drag.has(e.pointerId))return;let p=drag.get(e.pointerId),d=drag.size==2?dist():0;drag.set(e.pointerId,[e.clientX,e.clientY]);if(d>0)scale(dist()/d);else{yaw=(yaw+(p[0]-e.clientX)*.52+360)%360;pitch=clamp(pitch+(e.clientY-p[1])*.42,-75,90)}refresh()}
+c.onpointerup=c.onpointercancel=e=>drag.delete(e.pointerId)
+c.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001));refresh()},{passive:false})
+function shader(kind,code){const s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+let prog,loc={},frames,values
+function refresh(){flags();if(!currently)currently=requestAnimationFrame(tick)}
+function tick(t){currently=0;if(!items.length)return
+if(rotate)yaw=(yaw+Math.min(75,t-(prev||t))*.024)%360
+prev=t
+const px=Math.min(window.devicePixelRatio||1,2),w=Math.round(c.clientWidth*px),h=Math.round(c.clientHeight*px)
+if(w!==c.width||h!==c.height){c.width=w;c.height=h}
+gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+const a=yaw*Math.PI/180,b=pitch*Math.PI/180
+let weights=[0,0,0,0]
+if(play){const x=((t-started)/1000)%5;let j=0;while(j+2<frames.length&&frames[j+1]<x)j++
+let s=clamp((x-frames[j])/(frames[j+1]-frames[j]),0,1);s=s*s*(3-2*s);weights=weights.map((_,k)=>values[j*4+k]*(1-s)+values[(j+1)*4+k]*s)}
+else if(preset)weights[preset-1]=1
+gl.uniform4f(loc.axes,Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b))
+gl.uniform4fv(loc.wt,weights)
+let k=2*zoom/Math.max(.252,.198*h/w)
+gl.uniform3f(loc.scale,k*h/w,k,.025+.020*clamp((zoom-1)/1.45,0,1))
+for(const item of items){if(!hair&&item.hair)continue;gl.bindVertexArray(item.vao);gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_INT,0)}
+get('info').textContent=Math.round(yaw)%360+'° / '+Math.round(pitch)+'°'
+if(rotate||play)currently=requestAnimationFrame(tick)}
+async function boot(){
+ if(!gl)throw Error("WebGL 2")
+ const blob=await fetchData()
+ const b=new DataView(blob),l=b.getUint32(12,true),start=28+l
+ const g=JSON.parse(new TextDecoder().decode(new Uint8Array(blob,20,l)))
+ function att(i){let a=g.accessors[i],v=g.bufferViews[a.bufferView];return [a,v,start+v.byteOffset]}
+ function bytes(i){let [a,v,p]=att(i);return new Uint8Array(blob,p,v.byteLength)}
+ function floats(i){let [a,v,p]=att(i);return new Float32Array(blob,p,v.byteLength/4)}
+ const anim=g.animations[0].samplers[0];frames=floats(anim.input);values=floats(anim.output)
+ prog=gl.createProgram()
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 co;layout(location=1) in vec4 rgb;
+ layout(location=2) in vec3 d0;layout(location=3) in vec3 d1;layout(location=4) in vec3 d2;layout(location=5) in vec3 d3;
+ uniform vec4 wt,axes;uniform vec3 scale;out vec3 vColor;
+ void main(){
+ vec3 p=co+wt.x*d0+wt.y*d1+wt.z*d2+wt.w*d3;p.y+=scale.z;p.z-=.054*clamp((scale.z-.025)/.020,0.,1.);
+ float x=p.x*axes.x-p.z*axes.y;
+ float z=p.z*axes.x+p.x*axes.y;
+ gl_Position=vec4(x*scale.x,(p.y*axes.z-z*axes.w)*scale.y,-(p.y*axes.w+z*axes.z)*4.0,1.);
+ vColor=rgb.xyz;}`))
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 vColor;out vec4 outColor;
+ void main(){outColor=vec4(mix(12.92*vColor,1.055*pow(vColor,vec3(1./2.4))-.055,step(.0031308,vColor)),1.);}`))
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+ gl.useProgram(prog)
+ for(let s of ['axes','scale','wt'])loc[s]=gl.getUniformLocation(prog,s)
+ gl.enable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)
+ for(const m of g.meshes){
+   const p=m.primitives[0],vao=gl.createVertexArray();gl.bindVertexArray(vao)
+   function send(target,index){const buf=gl.createBuffer();gl.bindBuffer(target,buf);gl.bufferData(target,bytes(index),gl.STATIC_DRAW)}
+   function input(slot,i){const a=g.accessors[i];send(gl.ARRAY_BUFFER,i);gl.enableVertexAttribArray(slot);gl.vertexAttribPointer(slot,a.type==='VEC4'?4:3,a.componentType,!!a.normalized,0,0)}
+   input(0,p.attributes.POSITION);input(1,p.attributes.COLOR_0)
+   if(p.targets)p.targets.forEach((e,j)=>input(2+j,e.POSITION))
+   send(gl.ELEMENT_ARRAY_BUFFER,p.indices)
+   items.push({vao,hair:m.name==='Hair',count:g.accessors[p.indices].count})
+ }
+ get('state').hidden=true;get('state').style.display='none'
+ window.addEventListener('resize',refresh);new ResizeObserver(refresh).observe(c);refresh()
+}
+async function fetchData(){
+ const str=atob('__PAYLOAD__')
+ let out=new Uint8Array(str.length)
+ for(let i=0;i<str.length;i++)out[i]=str.charCodeAt(i)
+ return await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+boot().catch(e=>{console.error(e);get('state').textContent='请使用支持 WebGL 2 的新版浏览器，或打开随附的 GLB 模型。'})
+</script></body></html>

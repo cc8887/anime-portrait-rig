@@ -1,0 +1,63 @@
+{
+  "Blender": "4.3.2",
+  "stages": 16,
+  "head": {
+    "points": 2526,
+    "faces": 2572,
+    "edges_with_other_than_two_faces": 0,
+    "tiny_faces": 0
+  },
+  "pose_assets": 13,
+  "bones": 26,
+  "keys": 14,
+  "packed": [
+    "head.png",
+    "Iris_L.png",
+    "Iris_R.png",
+    "side_head.png"
+  ],
+  "drivers": 91,
+  "sample": {
+    "1": [
+      0.0,
+      0.0
+    ],
+    "27": [
+      0.0,
+      1.0
+    ],
+    "40": [
+      0.0,
+      0.425
+    ],
+    "91": [
+      1.0,
+      0.0
+    ],
+    "105": [
+      0.0,
+      0.0
+    ],
+    "215": [
+      1.0,
+      0.0
+    ],
+    "216": [
+      0.495,
+      0.0
+    ],
+    "217": [
+      0.0,
+      0.0
+    ],
+    "245": [
+      0.0,
+      0.385
+    ],
+    "282": [
+      0.0,
+      0.0
+    ]
+  },
+  "checked_driver_frames": 282
+}

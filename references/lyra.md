@@ -20,7 +20,7 @@ python scripts/rebuild.py ./lyra-run --stills
 
 1. [建模脚本](../examples/lyra/build_lyra.py) 从空场景生成 Lyra_v3.blend。[拓扑测试](../examples/lyra/verify_lyra.py) 验证路径、面片和双眼闭合。
 2. [绑定脚本](../examples/lyra/bind_lyra.py) 输出 Lyra_Rig_v5.blend 和 Lyra_Wink_v5.blend。[动作测试](../examples/lyra/verify_rig.py) 复查两份文件、分侧控制和逐帧相交。带 `--stills` 时还会得到第 16 和 52 帧。
-3. 在 Skill 目录用下列命令对重建结果检查每一帧的眼层相交和相机方向的深度。检查器不会保存工程。详见[检测边界](validation.md)。
+3. 在 Skill 目录用下列命令对重建结果检查每一帧的眼层相交和相机方向的深度。检查器不会保存工程。详见[检测边界](lyra-validation.md)。
 
 ```sh
 blender -b ./lyra-run/Lyra_Wink_v5.blend --python-exit-code 1 -P scripts/inspect_model.py -- examples/lyra/inspect.json --all --out ./lyra-run/check.json
@@ -40,6 +40,6 @@ ffmpeg -n -framerate 30 -start_number 1 -i frames/f_%04d.png -frames:v 120 -an -
 - 角色正面朝 −Y，+X 为角色左。虹膜为 48 面扇，眼白为 160 个三角面，单侧两片高光。横移近似式用带符号的 x，闭眼目标眼白增加 0.0105 深度、高光减 0.004。数值依赖此处的眼宽、面形、单位及坐标轴。
 - 23 根骨骼中有 12 根参与蒙皮。276 个网格，共 81,219 个基础顶点。模型只含头部及肩颈。面板随 Root，发梢和链条使用手工跟随。视图 01 为成品，02 为独立副本，03 共享面部数据。详见 [骨架](rig.md)。
 - 30 fps 下输出第 1–120 帧，第 121 帧与起点同姿势。第 16 和 100 帧复查横移时的眼白缺口，第 36、42、52 帧看开眼、半闭与全闭，第 65 帧看回程。第 45–59 帧角色右眼闭合。
-- 若改比例、环线、物体名、镜头或控制范围，先改构造参数和测试配置。专用测试中对固定数值、选择状态、相机和动作的断言不能直接套到新角色。参考 [通用检查](validation.md)。
+- 若改比例、环线、物体名、镜头或控制范围，先改构造参数和测试配置。专用测试中对固定数值、选择状态、相机和动作的断言不能直接套到新角色。参考 [通用检查](lyra-validation.md)。
 
 [基础分区图](../examples/lyra/zones.jpg) · [Wink 成品](../examples/lyra/hero.jpg) · [控制器](../examples/lyra/controls.jpg)

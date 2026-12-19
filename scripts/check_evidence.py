@@ -6,7 +6,8 @@ from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "references" / "constraints.md"
 TAGS = set(
-    "ref face cheek symmetric eyes layers uv look blink mouth hair accessory bust rig keys retopo motion loop video lyra".split()
+    "ref face cheek symmetric eyes layers uv look blink mouth hair accessory bust rig keys retopo motion loop video lyra "
+    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile".split()
 )
 
 
@@ -68,7 +69,9 @@ def assess(table, record):
         proof = item.get("proof", "")
         if not isinstance(proof, str):
             raise ValueError("Proof must be text")
-        state = "FAIL" if status is False else "PASS" if status is True and proof.strip() else "PENDING"
+        state = (
+            "FAIL" if status is False else "PASS" if status is True and proof.strip() else "PENDING"
+        )
         outcomes[code] = {
             "state": state,
             "proof": proof or None,

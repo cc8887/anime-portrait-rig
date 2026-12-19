@@ -1,0 +1,66 @@
+"""Select component guides and evidence without opening Blender or editing the model."""
+
+import argparse
+import json
+from pathlib import Path
+import check_evidence as checks
+
+GUIDES = Path(__file__).resolve().parents[1] / "references" / "components"
+# Order also controls guide order. Dependencies are read-only inspection targets.
+PARTS = {
+    "face": ("face", "nose orbit lips ears"),
+    "nose": ("face nose", "face lips"),
+    "orbit": ("face eyes orbit", "face sclera lashes"),
+    "sclera": ("eyes layers sclera", "orbit iris"),
+    "iris": ("eyes iris", "sclera orbit"),
+    "lashes": ("eyes lashes", "orbit"),
+    "brow": ("brow", "face orbit"),
+    "lips": ("face lips", "nose cavity"),
+    "cavity": ("cavity", "lips teeth tongue"),
+    "teeth": ("teeth", "cavity lips tongue"),
+    "tongue": ("tongue", "cavity teeth lips"),
+    "ears": ("ears", "face hair"),
+    "skin": ("skin", "face"),
+    "hair": ("hair", "face ears brow"),
+    "bust": ("bust", "face"),
+    "accessory": ("accessory", "ears nose lashes"),
+    "rig": ("rig", "orbit lips"),
+}
+BARE = "face nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin".split()
+
+
+def select(parts, extra=()):
+    tags = set(extra)
+    ordered = [k for k in PARTS if k in parts]
+    if not ordered or set(parts) - PARTS.keys():
+        raise ValueError("unknown or empty component list")
+    touched = set()
+    for k in ordered:
+        scope, check = PARTS[k]
+        tags.update(scope.split())
+        touched.update(check.split())
+    files = {k: f"references/components/{k}.md" for k in ordered}
+    for k in files:
+        if not (GUIDES / (k + ".md")).is_file():
+            raise FileNotFoundError(files[k])
+    exact = checks.plan(checks.read_table(checks.DEFAULT.read_text(encoding="utf8")), tags)
+    return dict(
+        parts=ordered,
+        read=files,
+        inspect_only=sorted(touched - set(ordered)),
+        tags=sorted(tags),
+        evidence={
+            k: {"pass": None, "proof": "", "criterion": v["check"]} for k, v in exact.items()
+        },
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("parts", nargs="+", choices=list(PARTS) + ["bare"])
+    p.add_argument("--tags", nargs="+", choices=sorted(checks.TAGS), default=[])
+    args = p.parse_args()
+    parts = [k for k in args.parts if k != "bare"]
+    if "bare" in args.parts:
+        parts += BARE
+    print(json.dumps(select(parts, args.tags), ensure_ascii=False, indent=2))

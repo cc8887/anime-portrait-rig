@@ -1,0 +1,27 @@
+{
+  "blender": "4.3.2",
+  "frame_count": 150,
+  "distinct_evaluated_states": 92,
+  "head_skin_triangles": 67712,
+  "skin_quads_folded_at_rest": 0,
+  "native_profile": {
+    "units": "setting-sheet px, 1344 x 756",
+    "basis": "hand-plotted skin contours, z=360..446.5 excluding mouth gap 424.8..425.8",
+    "rows": 156,
+    "profile": {
+      "mean_abs": 0.276,
+      "max_abs": 1.125
+    },
+    "front_half": {
+      "mean_abs": 0.113,
+      "max_abs": 1.267
+    }
+  },
+  "checks": [
+    "skin_self",
+    "upper_teeth_to_exterior_skin",
+    "lower_teeth_to_exterior_skin",
+    "tongue_to_exterior_skin"
+  ],
+  "frames_with_intersections": {}
+}
