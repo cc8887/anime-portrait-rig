@@ -53,3 +53,26 @@ python3 scripts/portrait.py audit ../jobs/amber/Portrait.blend ../jobs/check-cli
 运行 `python3 -m unittest discover -s tests -v` 核对环连接、前后皮肤选择、左右视线、闭合与复位、对角折面和检查表范围。运行 `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_rest.py` 检查局部形变在另存和重开后保留了原有键增量。检查脚本在工作目录内使用临时副本。针对新角色重新取样测试，附带示例只验证这个实现。
 
 独立眼件可补用 [inspect_model.py](../scripts/inspect_model.py) 的视线和分层测试，配置见[旧版检查器说明](lyra-validation.md)。主脸内的眼白需先按材质或语义环在求值网格上提取。未配置对应部件的检测不应记成已通过。对角折面报告只测试第一条对角线。返修时用 [folds](../scripts/mesh_ops.py) 在基础网格的真实四边面上补测两条对角线，并用返回的行号映射回原始面号。
+
+## 口腔分区与九组接触检查
+
+`audit --oral` 用来筛查指定表面。完整开口动作另用 `mouth`。单独指定主面、额外外唇、内壁、上牙、下牙、舌体。对三件口内件分别检查外皮和内壁六组，再查上牙与下牙、上牙与舌、下牙与舌三组。内壁可通过以下任一方式给出。
+
+| 网格结构 | 参数与边界 |
+|---|---|
+| 内壁是独立对象 | `--lining "口内壁"`。独立外唇可重复给 `--lip "唇缘"`。不得让同一个网格兼任两个独立对象。 |
+| 内外共用主脸，按材质划分 | `--lining-material 2` 表示主脸上材质槽索引 2 的多边形。其他面归外部，主脸有眼白等材料时要看命中面实际位置。 |
+| 内外共用主脸，按顶点组划分 | `--lining-group Lining --weight 0.25` 表示任一顶点组权重大于 0.25 就把该多边形归内壁。核对交界面，避免将外唇选入。 |
+
+以下命令可从技能根目录复测练习头。该练习头会触发接触提示，启用 `--strict` 时写完报告返回 2。
+
+```sh
+python3 scripts/portrait.py mouth --strict assets/examples/amber/Portrait.blend ../jobs/amber-mouth -- \
+  --face 'Face  |  主网格' --lining-material 2 --upper 上齿弓 --lower 下齿弓 --tongue '舌  |  tongue' \
+  --outline '描边  •  Inverted hull' --rig 'FACE RIG   |   分层原画' --action '01  |  Performance • 282f' \
+  --frames 1,27,52,215,282
+```
+
+外部工程替换对象名与分区选项。按当前动作检查时省去 rig 与 action 两项。默认只查当前帧，`--frames all` 查场景起止范围，确认活动动作、NLA 与预期一致。用 `--outline` 逐名关闭参与检查的反向实体化描边，保留真实厚度。网格需在求值视图层中。工具每一类牙舌各接收一个网格，分件牙齿须先在临时副本按上、下弓汇总求值，保留原件与映射。外部工程若没有这些部件，按实际范围做局部检查，不得编造名称或填九组全通过。
+
+[检查脚本](../scripts/oral_contacts.py) 使用求值世界空间几何。每次新建输出目录，检查 `contacts.json` 的活动动作、排除项、每帧各区面数和 `pairs`。各对输出计数和至多三个求值多边形样本，索引不能直接用于修改基础笼。BVH 候选不表示穿入深度，也不能排除完全包含。比较首个命中、最差帧与相邻帧，去一侧面颊看剖面，检查是否属于预期接触。另查闭口前视无遮挡、露齿时牙带与原画的差距。检查脚本返回 0 不能代替这些工作。记录使用的拓扑、视图层、修改器级别和动作。视口与渲染细分不同时，在副本把视口级别调成渲染级别再测。

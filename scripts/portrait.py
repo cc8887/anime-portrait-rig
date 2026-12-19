@@ -31,16 +31,18 @@ def main():
         help="追加 GLB、查看器、23 个机位和表情渲染及轮廓测量",
     )
     chk = mode("audit", "复查已有 blend，-- 后可追加 audit.py 参数")
-    chk.add_argument("options", nargs=argparse.REMAINDER)
+    mouth = mode("mouth", "对求值网格分开检查外皮、内壁、上下牙弓和舌体")
+    for cmd in (chk, mouth):
+        cmd.add_argument("options", nargs=argparse.REMAINDER)
     for cmd in (draft, bob):
         cmd.add_argument("--render", choices=["none", "clay", "color", "both"], default="both")
         cmd.add_argument("--size", type=int, default=400)
         cmd.add_argument("--samples", type=int, default=5)
-    for cmd in (draft, bob, chk):
+    for cmd in (draft, bob, chk, mouth):
         cmd.add_argument(
             "--strict",
             action="store_true",
-            help="发现待查项时，保留证据并返回状态码 2。audit 时本选项放在 source 之前。",
+            help="发现待查项时，保留证据并返回状态码 2。audit 和 mouth 时本选项放在 source 之前。",
         )
     args = cli.parse_args()
     blender = shutil.which(args.blender)
@@ -102,9 +104,9 @@ def main():
             bl("06-render", "bob/render.py", root / "renders", blend=blend)
             py("07-measure", "bob/measure.py", root)
             py("08-layout", "bob/layout.py", root)
-    if args.job == "audit":
+    if args.job in ("audit", "mouth"):
         if not src.is_file() or src.suffix.lower() != ".blend":
-            cli.error("audit 需要 .blend 文件")
+            cli.error(f"{args.job} 需要 .blend 文件")
         blend = src
         opts = args.options
         if opts and opts[0] == "--":
@@ -112,6 +114,15 @@ def main():
     else:
         blend = root / "Portrait.blend"
         opts = ["--render", args.render, "--size", args.size, "--samples", args.samples]
+    if args.job == "mouth":
+        output = root / "contacts.json"
+        bl("01-mouth", "oral_contacts.py", output, *opts, blend=blend)
+        report = json.loads(output.read_text(encoding="utf8"))
+        flagged = report["candidate_frames"]
+        print("有交叉候选的帧数", len(flagged), "/", len(report["frames"]), output)
+        if flagged and args.strict:
+            raise SystemExit(2)
+        return
     check = root / "review"
     bl("09-audit", "audit.py", check, *opts, blend=blend)
     from report import make_report

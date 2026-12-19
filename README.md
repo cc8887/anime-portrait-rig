@@ -8,7 +8,7 @@
 
 ## 按部件编写 Blender 脚本
 
-优先使用这次的分层建模流程。先读[17 项部件索引](references/components/README.md)选择可编辑区域、关联复核和源码。验收表由部件与标签共同决定，日常建模不需要安装 DSPy。历史 [Lyra](references/lyra.md) 仅供旧工程回归。旧的 `scripts/rebuild.py` 专用于 Lyra，新任务使用 `scripts/portrait.py`。
+优先使用这次的分层建模流程。先读[20 项部件索引](references/components/README.md)选择可编辑区域、关联复核和源码。验收表由部件与标签共同决定，日常建模不需要安装 DSPy。历史 [Lyra](references/lyra.md) 仅供旧工程回归。旧的 `scripts/rebuild.py` 专用于 Lyra，新任务使用 `scripts/portrait.py`。
 
 ```sh
 python3 scripts/plan_parts.py nose lips --tags ref profile keys
@@ -18,6 +18,17 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/bl
 ```
 
 [编程工具](scripts/mesh_ops.py)提供局部深度位移、等长环桥接、曲面移视、闭眼插值、相对键同步和两条对角线检查。原画适配与专例保留各自的独立实现，避免把一套固定点序误用到其他脸上。
+
+### 有姿态的单图与上半身
+
+从[同一原画的两套建模实现](references/implementation-review.md)提取的步骤已并入各部件。先拆开[姿态与中性脸](references/input.md)，再按需选择[分层动画着色](references/cel.md)、[发束](references/components/hair.md)、[衣装](references/components/clothes.md)、[双手](references/components/hands.md)和[饰结挂点](references/components/ribbon.md)。完整示例可删去超出本次委托的部件和标签。
+
+```sh
+python3 scripts/plan_parts.py bare hair rig bust clothes hands ribbon --tags ref posed cel layers look blink mouth motion
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_components.py
+```
+
+[mesh_ops.py](scripts/mesh_ops.py) 增加局部深度反算、眼口共用界环和二次视线位移。[eye_keys.py](scripts/eye_keys.py) 可在新的曲面虹膜和亮斑上创建修正驱动。[surface.py](scripts/surface.py) 提供可切换色带、反壳、定向遮蔽与贴面笔触。使用 `python3 scripts/portrait.py mouth` 按[分区检查说明](references/validation.md)逐帧检查牙舌与口腔。上述方法供按角色编程时调用，`draft` 和 `replay` 的生成范围保持原样。使用随包练习头前注意[旧动作的内壁接触](references/tested.md)。
 
 ## 使用方式
 

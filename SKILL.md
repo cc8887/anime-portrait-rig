@@ -1,6 +1,6 @@
 ---
 name: anime-portrait-rig
-description: "根据用户的角色设定图、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。适用于多视角标定、逐步布线、裸头与五官建模、鼻颊和唇颏侧面修形、虹膜贴图、面部骨骼与表情绑定、七角度转面验收和返修。"
+description: "根据用户的角色设定图、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。适用于多视角标定、逐步布线、裸头与五官建模、鼻颊和唇颏侧面修形、虹膜贴图、面部骨骼与表情绑定、单图歪头与手势还原、动画色带、分束发型、上半身服饰、七角度转面验收和返修。"
 ---
 
 # 二次元头像重建与表情绑定
@@ -28,6 +28,13 @@ description: "根据用户的角色设定图、拆分原画、建模视频或已
 - 口内分[口腔](references/components/cavity.md)、[牙齿](references/components/teeth.md)、[舌头](references/components/tongue.md)。[耳部](references/components/ears.md)、[肤色与贴图](references/components/skin.md)、[头发](references/components/hair.md)、[颈肩](references/components/bust.md)、[配饰](references/components/accessory.md)分开试形。最后按[变形与绑定](references/components/rig.md)联测。
 
 用 `python3 scripts/plan_parts.py nose lips --tags ref profile keys` 生成局部任务的验收记录，替换为实际范围与[触发条件](references/constraints.md)。裸头加绑定可用 `bare rig --tags ref profile layers uv blink look mouth motion`。只在 `parts` 中编辑。`inspect_only` 是下游复核项。生成的记录先保留待测，执行后再填证据并用 `scripts/check_evidence.py` 核对。
+
+## 从有表情的单图开始
+
+- **拆开头姿、脸型和动作。** 读[单图坐标步骤](references/input.md)。保留原机位，另立头局部轴。先做中性，再用绑定复现单眨、斜笑和露齿。回到中性，记录左右眼线、鼻点、两口角高差与颏底。固定的不对称需要设计依据。缺少侧面时以两侧转面检查推定体积。
+- **把闭合和外观分开。** 眼口洞内先跳过顶点，共用边界接支撑环和折返。视线检查反向和斜向曲面误差。牙舌与外皮、内壁、彼此分别做[九组检查](references/validation.md)。带发遮脸时补无发、关发影、关描边的同机位图。按[分层着色](references/cel.md)逐一检查色带、轮廓、投影与表面笔触，避免只对比整幅剪影。
+- **按委托扩展到上半身。** 分别选择[衣装](references/components/clothes.md)、[手臂与手势](references/components/hands.md)、[衣襟饰结](references/components/ribbon.md)。颈肩和衣物保持身体坐标。核实掌背、侧后袖筒和饰结挂点。只要求头像时不自动扩展范围。
+- 完整上半身加表情的例子为 `python3 scripts/plan_parts.py bare rig hair bust clothes hands ribbon --tags ref posed cel profile layers blink look mouth motion`。按任务删掉不适用项。阅读输出中的 `read` 和 `support`。这是给编码者的制作与验收计划。随包 `draft` 仍生成裸头初稿。新角色只迁移算法，自行取色、定尺寸和建立动作。
 
 ## 制作顺序
 

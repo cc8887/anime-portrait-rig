@@ -122,3 +122,129 @@ def translate_rest(obj, delta):
     for group, q in zip(collections, writes):
         group.foreach_set("co", q.ravel())
     mesh.update()
+
+
+def unproject_local(uv, depth, rotation, origin, center, pixels_per_unit):
+    """Orthographic inverse with KNOWN local Y. Camera axes right/back/up.
+
+    rotation and origin map head-local XYZ to the unscaled camera frame,
+    center is the pixel location of its origin. Returns Nx3 in head units.
+    """
+    uv, r, o, c = (np.asarray(x, float) for x in (uv, rotation, origin, center))
+    if uv.ndim != 2 or uv.shape[1] != 2 or not len(uv):
+        raise ValueError("expected nonempty Nx2 pixels")
+    d = np.broadcast_to(np.asarray(depth, float), (len(uv),))
+    if r.shape != (3, 3) or o.shape != (3,) or c.shape != (2,):
+        raise ValueError("check rotation, origin and image center")
+    if not all(np.isfinite(v).all() for v in (uv, d, r, o, c, pixels_per_unit)) or pixels_per_unit <= 0:
+        raise ValueError("invalid observation or scale")
+    if not np.allclose(r.T @ r, np.eye(3), atol=1e-6) or np.linalg.det(r) < 0:
+        raise ValueError("separate scale and mirroring from the rotation")
+    plane = r[[0, 2], :]
+    block = plane[:, [0, 2]]
+    if np.linalg.cond(block) > 100:
+        raise ValueError("near profile: use a different known axis or another view")
+    rhs = (uv - c) * [1, -1] / pixels_per_unit - o[[0, 2]] - d[:, None] * plane[:, 1]
+    x, z = np.linalg.solve(block, rhs.T)
+    return points(np.column_stack((x, d, z)))
+
+
+def aperture_grid(columns, rows, windows):
+    """Number an open facial patch left-to-right, bottom-to-top.
+
+    Each (left, right, bottom, top) is an inclusive rectangle in grid indices.
+    Skip its strict interior BEFORE making vertices. Loops share patch IDs.
+    The caller joins outer borders to the rest of the head.
+    """
+    if any(not isinstance(n, (int, np.integer)) or n < 2 for n in (columns, rows)):
+        raise ValueError("invalid patch dimensions")
+    ids = np.zeros((rows, columns), dtype=int)
+    occupied = np.zeros_like(ids, dtype=bool)
+    borders = []
+    for l, r, b, t in windows:
+        if not (0 < l < r < columns - 1 and 0 < b < t < rows - 1 and min(r-l, t-b) >= 2):
+            raise ValueError("leave a support row outside each opening")
+        if occupied[b:t+1, l:r+1].any():
+            raise ValueError("windows cannot share vertices")
+        occupied[b:t+1, l:r+1] = True
+        ids[b+1:t, l+1:r] = -1
+        borders.append([(i, b) for i in range(l, r)] + [(r, j) for j in range(b, t)]
+                       + [(i, t) for i in range(r, l, -1)] + [(l, j) for j in range(t, b, -1)])
+    ids[ids == 0] = np.arange(np.count_nonzero(ids == 0))
+    cells = np.stack((ids[:-1, :-1], ids[:-1, 1:], ids[1:, 1:], ids[1:, :-1]), axis=-1)
+    faces = cells[(cells >= 0).all(axis=2)].tolist()
+    return ids, faces, [[int(ids[j, i]) for i, j in border] for border in borders]
+
+
+def quadratic_gaze(basis, travel, depth, lift, *, atol):
+    """Return *relative* key deltas and 5x5 validation error in local units.
+
+    Exact for a consistent quadratic depth surface, including an XZ term.
+    A sampled fit on other surfaces needs independent hold-out checks.
+    """
+    p = points(basis)
+    dx, dz = travel
+    if not np.isfinite([dx, dz, lift, atol]).all() or atol <= 0:
+        raise ValueError("check travel, lift and tolerance")
+
+    def delta(x, z):
+        return seated(p, (dx*x, dz*z), depth, lift) - p
+
+    xp, xm = delta(1, 0), delta(-1, 0)
+    zp, zm = delta(0, 1), delta(0, -1)
+    neutral = delta(0, 0)
+    keys = {"x": (xp-xm)/2, "z": (zp-zm)/2,
+            "x*x": (xp+xm)/2 - neutral, "z*z": (zp+zm)/2 - neutral,
+            "x*z": (delta(1, 1)-delta(1, -1)-delta(-1, 1)+delta(-1, -1))/4}
+    error = 0.
+    for x in (-1., -.5, 0., .5, 1.):
+        for z in (-1., -.5, 0., .5, 1.):
+            estimated = (x*keys["x"] + z*keys["z"] + x*x*keys["x*x"]
+                         + z*z*keys["z*z"] + x*z*keys["x*z"])
+            error = max(error, float(np.max(np.abs(estimated - delta(x, z)))))
+    if error > atol:
+        raise ValueError(f"gaze error {error:.6g} exceeds {atol:g}: verify Basis or resample the eye surface")
+    return keys, error
+
+
+def sampled_gaze(basis, travel, depth, lift, *, atol):
+    """Optional higher-cost fit for smooth nonquadratic surfaces on [-1,1]^2.
+
+    Tensor interpolation of Y on five nodes per axis. Keep neutral and X/Z
+    translation exact. Check half-grid offsets independently before binding.
+    """
+    p = points(basis)
+    dx, dz = travel
+    if not np.isfinite([dx, dz, lift, atol]).all() or atol <= 0:
+        raise ValueError("check travel, lift and tolerance")
+
+    def offset(x, z):
+        return seated(p, (x*dx, z*dz), depth, lift)[:, 1] - p[:, 1]
+
+    nodes = np.linspace(-1., 1., 5)
+    # V @ coefficients @ V.T = sampled offsets for each eye vertex.
+    grid = np.array([[offset(x, z) for z in nodes] for x in nodes])
+    v = np.vander(nodes, increasing=True)
+    inv = np.linalg.solve(v, np.eye(len(nodes)))
+    coeff = np.einsum("ia,abn,jb->ijn", inv, grid, inv, optimize=True)
+    coeff[0, 0] = 0.
+    keys = {}
+    for i, j in np.ndindex(5, 5):
+        if i == j == 0:
+            continue
+        delta = np.zeros_like(p)
+        delta[:, 1] = coeff[i, j]
+        if (i, j) == (1, 0):
+            delta[:, 0] = dx
+        if (i, j) == (0, 1):
+            delta[:, 2] = dz
+        keys["*".join(["x"]*i + ["z"]*j)] = delta
+
+    error = 0.
+    for x in np.linspace(-1., 1., 9):
+        for z in np.linspace(-1., 1., 9):
+            prediction = np.polynomial.polynomial.polyval2d(x, z, coeff)
+            error = max(error, float(np.max(np.abs(prediction - offset(x, z)))))
+    if not np.isfinite(coeff).all() or error > atol:
+        raise ValueError(f"gaze error {error:.6g} exceeds {atol:g}: inspect the eye surface and travel")
+    return keys, error

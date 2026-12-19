@@ -1,4 +1,4 @@
 interface:
   display_name: "二次元头像重建与表情绑定"
-  short_description: "从设定图、分层原画或视频重建 Blender 头像，分区修形并验证转面与表情。"
+  short_description: "从设定图、分层原画或视频重建 Blender 头像，分离头姿与表情，按需处理发型、手势和衣装。"
   default_prompt: "请用 $anime-portrait-rig 根据我提供的参考制作或修正 Blender 头像，先核对无发头型和鼻唇截面，再按需完成五官、材质与绑定，交付可编辑工程和多角度检查结果。"

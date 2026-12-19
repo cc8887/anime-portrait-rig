@@ -7,7 +7,7 @@ from pathlib import Path
 DEFAULT = Path(__file__).resolve().parents[1] / "references" / "constraints.md"
 TAGS = set(
     "ref face cheek symmetric eyes layers uv look blink mouth hair accessory bust rig keys retopo motion loop video lyra "
-    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile".split()
+    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile posed cel clothes hands ribbon".split()
 )
 
 

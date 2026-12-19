@@ -22,7 +22,10 @@ PARTS = {
     "ears": ("ears", "face hair"),
     "skin": ("skin", "face"),
     "hair": ("hair", "face ears brow"),
-    "bust": ("bust", "face"),
+    "bust": ("bust", "face clothes"),
+    "clothes": ("clothes", "bust hands ribbon"),
+    "hands": ("hands", "clothes"),
+    "ribbon": ("ribbon", "clothes bust"),
     "accessory": ("accessory", "ears nose lashes"),
     "rig": ("rig", "orbit lips"),
 }
@@ -44,8 +47,16 @@ def select(parts, extra=()):
         if not (GUIDES / (k + ".md")).is_file():
             raise FileNotFoundError(files[k])
     exact = checks.plan(checks.read_table(checks.DEFAULT.read_text(encoding="utf8")), tags)
+    support = []
+    if "posed" in tags:
+        support.append("references/input.md")
+    if "cel" in tags:
+        support.append("references/cel.md")
+    if any(k in tags for k in ("mouth", "cavity", "teeth", "tongue")):
+        support.append("references/validation.md")
     return dict(
         parts=ordered,
+        support=support,
         read=files,
         inspect_only=sorted(touched - set(ordered)),
         tags=sorted(tags),
