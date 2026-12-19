@@ -1,4 +1,4 @@
 interface:
   display_name: "二次元头像建模与绑定"
-  short_description: "从视频提取结构，制作 Blender 头像，检查眼周布线、视线与表情绑定。"
-  default_prompt: "请用 $anime-portrait-rig 处理我的 Blender 头像参考或工程，按部位完成建模与绑定，并验证眼周拓扑及表情变形。"
+  short_description: "从视频或设定图逐部件制作 Blender 二次元头像、脸皮结构、眼珠眉睫与后续绑定。"
+  default_prompt: "请用 $anime-portrait-rig 根据参考在 Blender 分阶段制作头像，逐部件建模并保留关键灰模截图；只有需要时再绑定。"
