@@ -4,10 +4,13 @@
 
 ## 从中性参考到原画动作
 
-单幅插画新建角色先读[中性多视图](references/neutral.md)。已有图组直接标定，缺图时按需要用 Image Gen 补充全身或头部设定。校准正侧，保留斜侧复核，分件建模后用同一份绑定还原原画。原始角色项目与独立实验分开保存。只读诊断工具不生成几何，使用前填写[测量表副本](assets/templates/sheets.csv)。
+单幅插画新建角色先读[中性多视图](references/neutral.md)。让同一角色保持头正、平视、眉口放松的状态，分别从正、侧、后、顶观察。全身常用双臂斜向下的 A Pose。已有图组直接标定，缺图时按需要用 Image Gen 补充全身或头部设定。校准正侧可用[测量表副本](assets/templates/sheets.csv)，另留斜侧复核。
+
+绑定并摆出动作初稿后，执行[原画机位拟合](references/artwork-fit.md)。固定原图相机和画幅，按范围调整躯干、头姿、手势、衣发、眼口和外观，用初稿与候选对比判断是否保留。可用[锚点表](assets/templates/artwork.csv)和[Blender 工具](scripts/artwork_fit.py)分组复测像素误差。`posed` 已包含此阶段，已有模型只需匹配指定画面时可单用 `artfit`。原始角色项目与独立实验分开保存。
 
 ```sh
 python3 scripts/sheet_check.py 我的测量.csv
+python3 scripts/plan_parts.py rig lips --tags ref artfit keys
 python3 scripts/plan_parts.py bare hair bust body hands clothes ribbon rig --tags ref sheets apose posed profile cel layers blink look mouth motion independent
 ```
 
@@ -24,6 +27,7 @@ python3 scripts/plan_parts.py nose lips --tags ref profile keys
 python3 scripts/plan_parts.py orbit iris lashes --tags blink look layers uv
 python3 -m unittest discover -s tests -v
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_rest.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_artwork.py
 ```
 
 [编程工具](scripts/mesh_ops.py)提供局部深度位移、等长环桥接、曲面移视、闭眼插值、相对键同步和两条对角线检查。原画适配与专例保留各自的独立实现，避免把一套固定点序误用到其他脸上。

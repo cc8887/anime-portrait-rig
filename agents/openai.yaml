@@ -1,4 +1,4 @@
 interface:
   display_name: "二次元头像重建与表情绑定"
-  short_description: "从原画或视频重建 Blender 角色，按需补中性多视图、绑定全身并还原表情与手势。"
-  default_prompt: "请用 $anime-portrait-rig 根据我提供的参考制作或修正 Blender 头像，在单图新建时先校准中性多视图，核对无发头型和鼻唇截面，再按需完成五官、材质与绑定，交付可编辑工程和多角度检查结果。"
+  short_description: "从原画或视频重建 Blender 角色，校准中性多视图，绑定后按原画机位拟合表情与动作。"
+  default_prompt: "请用 $anime-portrait-rig 根据参考制作或修正 Blender 角色，先核对中性头型与鼻唇截面，按需绑定并在原画机位拟合表情和动作，交付可编辑工程和多角度复核图。"

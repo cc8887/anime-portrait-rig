@@ -51,8 +51,10 @@ def select(parts, extra=()):
     support = []
     if tags & {"sheets", "apose", "independent"}:
         support.append("references/neutral.md")
-    if tags & {"posed", "sheets"}:
+    if tags & {"posed", "artfit", "sheets"}:
         support.append("references/input.md")
+    if tags & {"posed", "artfit"}:
+        support.append("references/artwork-fit.md")
     if "cel" in tags:
         support.append("references/cel.md")
     if any(k in tags for k in ("mouth", "cavity", "teeth", "tongue")):
