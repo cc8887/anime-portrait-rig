@@ -74,7 +74,7 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("tone_layers", r["evidence"])
         self.assertNotIn("wall_pairs", r["evidence"])
         self.assertNotIn("sleeve", guide.select(guide.BARE)["evidence"])
-        self.assertEqual(len(guide.PARTS), 20)
+        self.assertEqual(len(guide.PARTS), 21)
         self.assertEqual(guide.select(["ribbon"])["inspect_only"], ["bust", "clothes"])
         p = guide.select(["hands", "clothes", "ribbon"], ["cel"])
         self.assertTrue({"sleeve", "fingers", "fastening", "ink_surface", "tone_layers"} <= p["evidence"].keys())

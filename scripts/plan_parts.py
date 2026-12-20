@@ -28,6 +28,7 @@ PARTS = {
     "ribbon": ("ribbon", "clothes bust"),
     "accessory": ("accessory", "ears nose lashes"),
     "rig": ("rig", "orbit lips"),
+    "body": ("body", "bust clothes rig"),
 }
 BARE = "face nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin".split()
 
@@ -48,7 +49,9 @@ def select(parts, extra=()):
             raise FileNotFoundError(files[k])
     exact = checks.plan(checks.read_table(checks.DEFAULT.read_text(encoding="utf8")), tags)
     support = []
-    if "posed" in tags:
+    if tags & {"sheets", "apose", "independent"}:
+        support.append("references/neutral.md")
+    if tags & {"posed", "sheets"}:
         support.append("references/input.md")
     if "cel" in tags:
         support.append("references/cel.md")

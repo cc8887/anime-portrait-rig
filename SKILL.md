@@ -1,6 +1,6 @@
 ---
 name: anime-portrait-rig
-description: "根据用户的角色设定图、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。适用于多视角标定、逐步布线、裸头与五官建模、鼻颊和唇颏侧面修形、虹膜贴图、面部骨骼与表情绑定、单图歪头与手势还原、动画色带、分束发型、上半身服饰、七角度转面验收和返修。"
+description: "根据用户的角色设定图、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。可用 Image Gen 补中性 A Pose 四视图，支持独立标定、全身绑定与原画动作回投、多视角标定、逐步布线、裸头与五官建模、鼻颊和唇颏侧面修形、虹膜贴图、面部骨骼与表情绑定、单图歪头与手势还原、动画色带、分束发型、上半身服饰、七角度转面验收和返修。"
 ---
 
 # 二次元头像重建与表情绑定
@@ -12,7 +12,8 @@ description: "根据用户的角色设定图、拆分原画、建模视频或已
 | 收到的素材 | 怎么开始 |
 |---|---|
 | 已有工程、圈注或局部反馈 | 从最新认可版本另存副本。先用原机位、原帧复现缺陷，锁定无需改动的区域。按[返修方法](references/shape.md)缩小影响范围。 |
-| 多视图整稿、单图或拆分件 | 按[标定与输入](references/input.md)分离相机与头型。整稿可由代理描点，透明 PNG 或普通像素层 PSD 可直接读。新角色走 `draft` 或手工布线。 |
+| 单张表情或动作插画、中性多视图、A Pose、独立建模对比 | 按[生成设定、校准与回投](references/neutral.md)制作。优先使用已有设定。仅在缺图且适合时用 Image Gen 补视图。 |
+| 多视图整稿或拆分件 | 按[标定与输入](references/input.md)分离相机与头型。整稿可由代理描点，透明 PNG 或普通像素层 PSD 可直接读。新角色走 `draft` 或手工布线。 |
 | 建模或表情视频 | 按[视频复盘](references/input.md)提取变化前后帧，区分可见操作、等效推断与补形。比对[94 步研究记录](measurements/Steps.csv)和[可编辑网格](assets/examples/Steps.blend)时使用当前视频的实际时间。 |
 | 仅需表情、动作或材质 | 保留已验收几何。读取[材质、绑定与动作](references/performance.md)，先测中性和单侧，再做组合。 |
 | 明确指定栗棕短发 V3 | 按[复现说明](README.md)使用 `replay`。该路径包含此角色专用的坐标、毛发和控制器，禁止作为新角色的自动生成结果。 |
@@ -28,6 +29,15 @@ description: "根据用户的角色设定图、拆分原画、建模视频或已
 - 口内分[口腔](references/components/cavity.md)、[牙齿](references/components/teeth.md)、[舌头](references/components/tongue.md)。[耳部](references/components/ears.md)、[肤色与贴图](references/components/skin.md)、[头发](references/components/hair.md)、[颈肩](references/components/bust.md)、[配饰](references/components/accessory.md)分开试形。最后按[变形与绑定](references/components/rig.md)联测。
 
 用 `python3 scripts/plan_parts.py nose lips --tags ref profile keys` 生成局部任务的验收记录，替换为实际范围与[触发条件](references/constraints.md)。裸头加绑定可用 `bare rig --tags ref profile layers uv blink look mouth motion`。只在 `parts` 中编辑。`inspect_only` 是下游复核项。生成的记录先保留待测，执行后再填证据并用 `scripts/check_evidence.py` 核对。
+
+## 中性多视图工作流
+
+1. 原画和生成图分开保存。受托做单图新角色时，参照[中性多视图操作说明](references/neutral.md)，先补平静的正侧顶后和带发、去发特写，已有可用设定就跳过生成。按交付范围选全身或头像。以原画校验角色辨识度，检查生成图是否换脸、换装或改变比例。
+2. 三套坐标分别量，校准正侧的颅顶、眼线与颏底，查鼻口和耳根残差。额外斜侧留作复核，非正交顶视降低约束。先中性裸头七角度，再按部件制作眼口、发型、身体和衣装。
+3. 全身任务加入[躯干与下肢](references/components/body.md)。按真实关节链从 A Pose 抬手、倾头，独立驱动眉眼口，锁原画机位回投。交付前对比设定与中性、原画与动作，并查侧后、过渡和复位。
+4. 独立试验只共享锁定的输入和规范。每组自行测量、编码、建模、绑定、验证。用户禁止复用时隔离所有现有角色、脚本和坐标，验收工具与造型代码分开。旧结果只进评估环节。
+
+全身动作示例用 `python3 scripts/plan_parts.py bare hair body bust clothes hands ribbon rig --tags ref sheets apose posed profile cel layers blink look mouth motion`。有生成辅助图时加 `sheets`，采用中性 A Pose 时加 `apose`，独立对比另加 `independent`。局部工作只选相关部件和标签。
 
 ## 从有表情的单图开始
 

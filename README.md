@@ -2,13 +2,22 @@
 
 本目录是一份独立的 Codex Skill。入口为 [SKILL.md](SKILL.md)。用同一份头模制作正面、侧面与表情，先查无发大形和眼口运动，再做最终外观。可直接看[七角度复核样例](assets/examples/inspection/Review.html)。
 
-上手时先打开[当前分层试建工程](assets/examples/amber/Portrait.blend)，在姿态模式下拉 Blink 或 Mouth，按 Alt G 复位。可对照[通用试建转面](assets/examples/amber-views.jpg)、[张口和闭眼](assets/examples/amber-poses.jpg)与[栗棕短发 V3 复建图](assets/examples/bob-sheet.png)。
+## 从中性参考到原画动作
+
+单幅插画新建角色先读[中性多视图](references/neutral.md)。已有图组直接标定，缺图时按需要用 Image Gen 补充全身或头部设定。校准正侧，保留斜侧复核，分件建模后用同一份绑定还原原画。原始角色项目与独立实验分开保存。只读诊断工具不生成几何，使用前填写[测量表副本](assets/templates/sheets.csv)。
+
+```sh
+python3 scripts/sheet_check.py 我的测量.csv
+python3 scripts/plan_parts.py bare hair bust body hands clothes ribbon rig --tags ref sheets apose posed profile cel layers blink look mouth motion independent
+```
+
+学习已有示例时可打开[当前分层试建工程](assets/examples/amber/Portrait.blend)，在姿态模式下拉 Blink 或 Mouth，按 Alt G 复位。可对照[通用试建转面](assets/examples/amber-views.jpg)、[张口和闭眼](assets/examples/amber-poses.jpg)与[栗棕短发 V3 复建图](assets/examples/bob-sheet.png)。
 
 复盘原视频时使用[94 步分步工程](assets/examples/Steps.blend)与[星涡历史研究头](assets/examples/HeadStudy.blend)。历史研究头保留当时的点序、分区和原貌，口角与鼻颊有[已记录的检查警告](measurements/HeadStudy-audit.json)，仅用于研究和对照。新角色从分层试建或手工布线开始。
 
 ## 按部件编写 Blender 脚本
 
-优先使用这次的分层建模流程。先读[20 项部件索引](references/components/README.md)选择可编辑区域、关联复核和源码。验收表由部件与标签共同决定，日常建模不需要安装 DSPy。历史 [Lyra](references/lyra.md) 仅供旧工程回归。旧的 `scripts/rebuild.py` 专用于 Lyra，新任务使用 `scripts/portrait.py`。
+优先使用这次的分层建模流程。先读[21 项部件索引](references/components/README.md)选择可编辑区域、关联复核和源码。验收表由部件与标签共同决定，日常建模不需要安装 DSPy。历史 [Lyra](references/lyra.md) 仅供旧工程回归。旧的 `scripts/rebuild.py` 专用于 Lyra，新任务使用 `scripts/portrait.py`。
 
 ```sh
 python3 scripts/plan_parts.py nose lips --tags ref profile keys
