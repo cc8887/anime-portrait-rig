@@ -1,6 +1,6 @@
 ---
 name: anime-portrait-rig
-description: "根据角色设定、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。支持 Image Gen 中性多视图、A Pose、独立标定、逐步布线、裸头与五官、鼻唇侧面修形、虹膜贴图、分束发型、动画色带、服饰、面部与全身绑定、原画机位拟合、单图表情手势还原和多角度验收。"
+description: "根据角色设定、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。支持生成前比例设计、局部修改后强制复测、Image Gen 中性多视图、A Pose、独立标定、逐步布线、裸头与五官、鼻唇侧面修形、虹膜贴图、分束发型、动画色带、服饰、面部与全身绑定、原画机位拟合、单图表情手势还原和多角度验收。"
 ---
 
 # 二次元头像重建与表情绑定
@@ -31,24 +31,32 @@ description: "根据角色设定、拆分原画、建模视频或已有 Blender 
 
 用 `python3 scripts/plan_parts.py nose lips --tags ref profile keys` 生成局部任务的验收记录，替换为实际范围与[触发条件](references/constraints.md)。裸头加绑定可用 `bare rig --tags ref profile layers uv blink look mouth motion`。只在 `parts` 中编辑。`inspect_only` 是下游复核项。生成的记录先保留待测，执行后再填证据并用 `scripts/check_evidence.py` 核对。
 
+## 修改后必须复测
+
+每组局部改动保留前执行[同机位复测](references/retest.md)。从实际求值网格重算受影响的尺寸。锁定项、原画目标、遮挡和目检分开过关。不得用代码常量、旧截图或总分代替。超差则撤回或继续修，缺测保留待查。保留修改前后工程、图片、测量和差值。局部计划加 `retest`，主要形体与拟合计划自动加入。将最后一对证据和交付工程关联后再运行验收。
+
+- 头部同时看正面、两侧 45° 与 90° 前后缘。在修颏后重切 85% 和 95% 处，复查鼻唇、后枕、颈根与实际头身比。
+- 分开量颈宽、颏至胸骨上切迹、中性去发与带发露颈、目标动作下的可见皮肤。
+- 手势先定肩肘腕与肘部皮肤外缘，再动掌指。固定骨长，独立检查袖口、前臂投影与侧面深度。
+
 ## 中性多视图工作流
 
 “中性”指角色处于可重复的放松状态，头摆正，双眼自然睁开平视，眉口放松。多视图让这个状态保持不变，从正面、侧面、背面和上方观察。全身常用 A Pose，头像只需头颈。保留角色固有的不对称、发型和辨识特征。
 
-1. 原画和生成图分开保存。受托做单图新角色时，参照[中性多视图操作说明](references/neutral.md)，先补平静的正侧顶后和带发、去发特写，已有可用设定就跳过生成。按交付范围选全身或头像。以原画校验角色辨识度，检查生成图是否换脸、换装或改变比例。
-2. 三套坐标分别量，校准正侧的颅顶、眼线与颏底，查鼻口和耳根残差。额外斜侧留作复核，非正交顶视降低约束。先中性裸头七角度，再按部件制作眼口、发型、身体和衣装。
+1. 生成前先按[比例表](assets/templates/dimensions.csv)固定原画可见量、中性设计目标、容差和未知项。原画和生成图分开保存。受托做单图新角色时，参照[中性多视图操作说明](references/neutral.md)，先补平静的正侧顶后和带发、去发特写，已有可用设定就跳过生成。按交付范围选全身或头像。以原画校验角色辨识度，检查生成图是否换脸、换装或改变比例。
+2. 三套坐标分别量，校准正侧的颅顶、眼线与颏底，查鼻口和耳根残差。额外斜侧留作复核，非正交顶视降低约束。先试裸头七角度，按范围接颈、简肩和衣领。在同一原画机位试摆，量下颌弧与露颈，再做五官。五官、发束、衣装、手臂和绑定每完成一组就回原画检查并留图。
 3. 全身任务加入[躯干与下肢](references/components/body.md)。用骨架和表情控制摆出原画动作初稿。保留中性快照和第一次原画机位渲染。
 4. 需要还原指定画面时执行[原画机位拟合](references/artwork-fit.md)。锁镜头与帧，按范围逐组修肩腰、头姿、腕指、衣发和眼口。每组比较前后残差与遮挡，退回破坏中性、侧面、45° 或复位的改动。最后再检查外观与动作过渡。
-5. 独立试验只共享锁定的输入和规范。每组自行测量、编码、建模、绑定、验证。用户禁止复用时隔离所有现有角色、脚本和坐标，验收工具与造型代码分开。旧结果只进评估环节。
+5. 独立试验只共享锁定的输入、设计目标和规范。每组自行测量、编码、建模、绑定、验证。用户禁止复用时隔离所有现有角色、脚本和坐标，验收工具与造型代码分开。旧结果只进评估环节。
 
-全身动作示例用 `python3 scripts/plan_parts.py bare hair body bust clothes hands ribbon rig --tags ref sheets apose posed profile cel layers blink look mouth motion`。有生成辅助图时加 `sheets`，采用中性 A Pose 时加 `apose`，独立对比另加 `independent`。局部工作只选相关部件和标签。
+全身动作示例用 `python3 scripts/plan_parts.py bare hair body bust clothes hands ribbon rig --tags ref sheets apose posed botharms profile cel layers blink look mouth motion`。有生成辅助图时加 `sheets`，采用中性 A Pose 时加 `apose`，双臂同时入镜加 `botharms`，独立对比另加 `independent`。局部工作只选相关部件和标签。
 
 ## 从有表情的单图开始
 
 - **拆开头姿、脸型和动作。** 读[单图坐标步骤](references/input.md)。保留原机位，另立头局部轴。先做中性，再用绑定复现单眨、斜笑和露齿。回到中性，记录左右眼线、鼻点、两口角高差与颏底。固定的不对称需要设计依据。缺少侧面时以两侧转面检查推定体积。
 - **把闭合和外观分开。** 眼口洞内先跳过顶点，共用边界接支撑环和折返。视线检查反向和斜向曲面误差。牙舌与外皮、内壁、彼此分别做[九组检查](references/validation.md)。带发遮脸时补无发、关发影、关描边的同机位图。按[分层着色](references/cel.md)逐一检查色带、轮廓、投影与表面笔触，避免只对比整幅剪影。
 - **按委托扩展到上半身。** 分别选择[衣装](references/components/clothes.md)、[手臂与手势](references/components/hands.md)、[衣襟饰结](references/components/ribbon.md)。颈肩和衣物保持身体坐标。核实掌背、侧后袖筒和饰结挂点。只要求头像时不自动扩展范围。
-- 完整上半身加表情的例子为 `python3 scripts/plan_parts.py bare rig hair bust clothes hands ribbon --tags ref posed cel profile layers blink look mouth motion`。按任务删掉不适用项。阅读输出中的 `read` 和 `support`。这是给编码者的制作与验收计划。随包 `draft` 仍生成裸头初稿。新角色只迁移算法，自行取色、定尺寸和建立动作。
+- 完整上半身加表情的例子为 `python3 scripts/plan_parts.py bare rig hair bust clothes hands ribbon --tags ref posed botharms cel profile layers blink look mouth motion`。按任务删掉不适用项。阅读输出中的 `read` 和 `support`。这是给编码者的制作与验收计划。随包 `draft` 仍生成裸头初稿。新角色只迁移算法，自行取色、定尺寸和建立动作。
 
 ## 制作顺序
 

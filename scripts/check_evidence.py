@@ -2,12 +2,13 @@
 """Route the human-readable constraint table. No Python execution from the table."""
 
 import argparse, json, re, sys
+import retest
 from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "references" / "constraints.md"
 TAGS = set(
     "ref face cheek symmetric eyes layers uv look blink mouth hair accessory bust rig keys retopo motion loop video lyra "
-    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile posed artfit cel clothes hands ribbon sheets apose body independent".split()
+    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile posed artfit cel clothes hands ribbon sheets apose body independent retest botharms".split()
 )
 
 
@@ -53,7 +54,7 @@ def plan(table, tags):
     return {k: r for k, r in table.items() if active(r["when"], tags)}
 
 
-def assess(table, record):
+def assess(table, record, root=Path(".")):
     required = plan(table, record["tags"])
     evidence = record["evidence"]
     if not isinstance(evidence, dict) or set(evidence) - set(table):
@@ -72,6 +73,19 @@ def assess(table, record):
         state = (
             "FAIL" if status is False else "PASS" if status is True and proof.strip() else "PENDING"
         )
+        if code == "local_retest" and state == "PASS":
+            receipt = record.get("retest") or {}
+            if not isinstance(receipt, dict) or not all(receipt.get(k) for k in ("before", "after", "model")):
+                state = "PENDING"
+            else:
+                try:
+                    report = retest.compare(*(root / receipt[k] for k in ("before", "after", "model")),
+                                            tags=record["tags"])
+                    state = report["state"]
+                    if state != "PASS":
+                        proof += " / " + ", ".join(report["rejected"])
+                except (OSError, KeyError, ValueError, TypeError, OverflowError) as e:
+                    state, proof = "FAIL", str(e)
         outcomes[code] = {
             "state": state,
             "proof": proof or None,
@@ -104,7 +118,9 @@ def main():
             },
         }
     else:
-        doc = assess(rules, json.loads(a.record.read_text(encoding="utf8")))
+        doc = assess(rules, json.loads(a.record.read_text(encoding="utf8")), a.record.resolve().parent)
+    if a.plan and "local_retest" in doc["evidence"]:
+        doc["retest"] = {"before": "", "after": "", "model": ""}
     print(json.dumps(doc, indent=2, ensure_ascii=False))
     if not a.plan:
         sys.exit({"PASS": 0, "FAIL": 1, "PENDING": 2}[doc["state"]])

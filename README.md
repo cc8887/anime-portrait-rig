@@ -4,6 +4,8 @@
 
 ## 从中性参考到原画动作
 
+新角色在生成前先写[比例设计表](assets/templates/dimensions.csv)。[局部修改后复测](references/retest.md)说明如何按实际头高重切侧脸，分别测量颈根、发束和领口，以及用皮肤外缘复核肩肘腕。保留前后证据，`check_evidence.py` 会重读文件、比较机位和逐项容差。独立试验只共享原始素材与事先约定的目标，按组重新测量。
+
 单幅插画新建角色先读[中性多视图](references/neutral.md)。让同一角色保持头正、平视、眉口放松的状态，分别从正、侧、后、顶观察。全身常用双臂斜向下的 A Pose。已有图组直接标定，缺图时按需要用 Image Gen 补充全身或头部设定。校准正侧可用[测量表副本](assets/templates/sheets.csv)，另留斜侧复核。
 
 绑定并摆出动作初稿后，执行[原画机位拟合](references/artwork-fit.md)。固定原图相机和画幅，按范围调整躯干、头姿、手势、衣发、眼口和外观，用初稿与候选对比判断是否保留。可用[锚点表](assets/templates/artwork.csv)和[Blender 工具](scripts/artwork_fit.py)分组复测像素误差。`posed` 已包含此阶段，已有模型只需匹配指定画面时可单用 `artfit`。原始角色项目与独立实验分开保存。
@@ -11,7 +13,7 @@
 ```sh
 python3 scripts/sheet_check.py 我的测量.csv
 python3 scripts/plan_parts.py rig lips --tags ref artfit keys
-python3 scripts/plan_parts.py bare hair bust body hands clothes ribbon rig --tags ref sheets apose posed profile cel layers blink look mouth motion independent
+python3 scripts/plan_parts.py bare hair bust body hands clothes ribbon rig --tags ref sheets apose posed botharms profile cel layers blink look mouth motion independent
 ```
 
 学习已有示例时可打开[当前分层试建工程](assets/examples/amber/Portrait.blend)，在姿态模式下拉 Blink 或 Mouth，按 Alt G 复位。可对照[通用试建转面](assets/examples/amber-views.jpg)、[张口和闭眼](assets/examples/amber-poses.jpg)与[栗棕短发 V3 复建图](assets/examples/bob-sheet.png)。
@@ -37,7 +39,7 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/bl
 从[同一原画的两套建模实现](references/implementation-review.md)提取的步骤已并入各部件。先拆开[姿态与中性脸](references/input.md)，再按需选择[分层动画着色](references/cel.md)、[发束](references/components/hair.md)、[衣装](references/components/clothes.md)、[双手](references/components/hands.md)和[饰结挂点](references/components/ribbon.md)。完整示例可删去超出本次委托的部件和标签。
 
 ```sh
-python3 scripts/plan_parts.py bare hair rig bust clothes hands ribbon --tags ref posed cel layers look blink mouth motion
+python3 scripts/plan_parts.py bare hair rig bust clothes hands ribbon --tags ref posed botharms cel layers look blink mouth motion
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/blender_components.py
 ```
 

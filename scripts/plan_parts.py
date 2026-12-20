@@ -55,11 +55,13 @@ def select(parts, extra=()):
         support.append("references/input.md")
     if tags & {"posed", "artfit"}:
         support.append("references/artwork-fit.md")
+    if "local_retest" in exact:
+        support.append("references/retest.md")
     if "cel" in tags:
         support.append("references/cel.md")
     if any(k in tags for k in ("mouth", "cavity", "teeth", "tongue")):
         support.append("references/validation.md")
-    return dict(
+    result = dict(
         parts=ordered,
         support=support,
         read=files,
@@ -69,6 +71,9 @@ def select(parts, extra=()):
             k: {"pass": None, "proof": "", "criterion": v["check"]} for k, v in exact.items()
         },
     )
+    if "local_retest" in exact:
+        result["retest"] = {"before": "", "after": "", "model": ""}
+    return result
 
 
 if __name__ == "__main__":
