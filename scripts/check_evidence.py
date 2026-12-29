@@ -3,12 +3,13 @@
 
 import argparse, json, re, sys
 import retest
+import face_reference
 from pathlib import Path
 
 DEFAULT = Path(__file__).resolve().parents[1] / "references" / "constraints.md"
 TAGS = set(
     "ref face cheek symmetric eyes layers uv look blink mouth hair accessory bust rig keys retopo motion loop video lyra "
-    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile posed artfit cel clothes hands ribbon sheets apose body independent retest botharms".split()
+    "nose orbit sclera iris lashes brow lips cavity teeth tongue ears skin profile posed artfit cel clothes hands ribbon sheets apose body independent retest botharms likeness".split()
 )
 
 
@@ -73,6 +74,18 @@ def assess(table, record, root=Path(".")):
         state = (
             "FAIL" if status is False else "PASS" if status is True and proof.strip() else "PENDING"
         )
+        if code == "likeness_match" and state == "PASS":
+            paths = record.get("likeness")
+            if not isinstance(paths, dict) or not all(paths.get(k) for k in ("lock", "measured")):
+                state = "PENDING"
+            else:
+                try:
+                    report = face_reference.load_pair(root / paths["lock"], root / paths["measured"])
+                    state = report["state"]
+                    if report["rejected"]:
+                        proof += " / " + ", ".join(report["rejected"])
+                except (OSError, TypeError, ValueError, OverflowError) as e:
+                    state, proof = "FAIL", str(e)
         if code == "local_retest" and state == "PASS":
             receipt = record.get("retest") or {}
             if not isinstance(receipt, dict) or not all(receipt.get(k) for k in ("before", "after", "model")):

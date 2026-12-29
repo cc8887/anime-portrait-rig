@@ -1,0 +1,11 @@
+{
+  "reference": "示例数字仅说明格式。替换为用户指定的造型参照、帧和采样依据",
+  "baseline": "返修起点及保留区",
+  "space": "示例采用头轴原点固定，正视图向上为正，左右按人物",
+  "metrics": {
+    "jaw_width_95": {"unit": "%H", "target": 25.0, "before": 30.0, "tolerance": 1.0},
+    "tip_retreat_ratio": {"unit": "mm/mm", "target": 0.8, "before": 1.1, "tolerance": 0.15},
+    "left_outer_rise": {"unit": "degrees", "target": 6.0, "before": 3.0, "tolerance": 0.6}
+  },
+  "unseen": {}
+}

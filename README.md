@@ -45,6 +45,10 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/bl
 
 [mesh_ops.py](scripts/mesh_ops.py) 增加局部深度反算、眼口共用界环和二次视线位移。[eye_keys.py](scripts/eye_keys.py) 可在新的曲面虹膜和亮斑上创建修正驱动。[surface.py](scripts/surface.py) 提供可切换色带、反壳、定向遮蔽与贴面笔触。使用 `python3 scripts/portrait.py mouth` 按[分区检查说明](references/validation.md)逐帧检查牙舌与口腔。上述方法供按角色编程时调用，`draft` 和 `replay` 的生成范围保持原样。使用随包练习头前注意[旧动作的内壁接触](references/tested.md)。
 
+## 按认可版本返修脸型
+
+当外观参考与绑定工程来自不同版本时，先读[脸部造型设计](references/face-design.md)。`likeness` 计划会复核参照版、返修起点和成品三组读数。对鼻底退坡、眼尾角度、上下睑曲率、下颌收束和颏底分项记录，保留实际三视图供判断。
+
 ## 使用方式
 
 将整个 `anime-portrait-rig` 目录放在项目的 `.agents/skills/` 下，或个人的 `~/.agents/skills/` 下。确保目录内直接是 `SKILL.md`，避免重复套一层。让客户端重新发现技能。也可以保留文件夹位置，直接指定阅读其中的 SKILL.md。

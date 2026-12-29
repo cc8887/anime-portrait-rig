@@ -6,10 +6,16 @@
 
 `sheets` 是生成或辅助的中性设定，`apose` 表示 A Pose，`body` 选择躯干和下肢，`independent` 要求独立试验。`posed` 已包含[原画机位拟合](artwork-fit.md)。只需匹配指定镜头时可选 `artfit`，无需生成图组或补做身体。
 
+当任务有指定参照脸型或旧版特征时加 `likeness`，按[脸部造型设计](face-design.md)记录定量表与同机位观察。仅复核获准修改的部位。
+
 局部改动加 `retest`，按[修改后复测](retest.md)留存前后版本。主要结构、图组和原画拟合已自动触发。双臂任务加 `botharms`。
 
 | 编号 | 适用条件 | 通过证据 | 未通过时的处理 |
 | --- | --- | --- | --- |
+| likeness_match | likeness | 填 likeness.lock 和 likeness.measured，从指定造型参照、工程起点与成品读数逐项复算，记录同机位观察与保留区 | 分开参考和工程，修正超差部件，保持同一套目标与单位 |
+| contour_design | face+profile,face+likeness | 已对照下颌收束起点、颏底短弧、唇颏距离与双侧颊缘，可区分宽度和脸长变化 | 先修下脸长度和颌角，再调整尖端半径 |
+| nasal_design | nose | 已对照鼻根、鼻梁下段、鼻尖、鼻底退坡与上唇峰，注明可见依据或推定范围 | 将尖端位置、退坡和鼻线分开调整 |
+| eyelid_design | orbit | 已比较双眼内外眦、眼尾高差、上下睑分段走势、虹膜遮挡与睫线外翼 | 从内眦向外取样，分别复原上下弧和外侧转折 |
 | design_lock | sheets,apose | 在生成或标定前保留尺寸来源、比例和容差，分列图组偏差、设计取舍和成品实测 | 从原画重定设计表，先查头高和参照坐标，再修几何 |
 | local_retest | retest,face,profile,sheets,apose,posed,artfit,bust,hands,body,botharms | 填 retest.before、after、model，最后一轮按同一目标、视角、帧和作用域重测通过，历史修改有逐轮记录 | 按复测报告修复超差项和退步区域，取回锁定版本，补测缺失项 |
 | side_curves | face,profile | 逐层对照双侧斜视与侧面前后缘，鼻唇颏、颏下至颈和后枕均已复核 | 分离局部凸起和后颅深度，回测头高与上下颌截面 |

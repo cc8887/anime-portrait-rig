@@ -49,6 +49,8 @@ def select(parts, extra=()):
             raise FileNotFoundError(files[k])
     exact = checks.plan(checks.read_table(checks.DEFAULT.read_text(encoding="utf8")), tags)
     support = []
+    if tags & {"face", "nose", "orbit", "likeness"}:
+        support.append("references/face-design.md")
     if tags & {"sheets", "apose", "independent"}:
         support.append("references/neutral.md")
     if tags & {"posed", "artfit", "sheets"}:
@@ -73,6 +75,8 @@ def select(parts, extra=()):
     )
     if "local_retest" in exact:
         result["retest"] = {"before": "", "after": "", "model": ""}
+    if "likeness" in tags:
+        result["likeness"] = {"lock": "", "measured": ""}
     return result
 
 
