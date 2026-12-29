@@ -2,15 +2,6 @@
 
 本目录是一份独立的 Codex Skill。入口为 [SKILL.md](SKILL.md)。用同一份头模制作正面、侧面与表情，先查无发大形和眼口运动，再做最终外观。可直接看[七角度复核样例](assets/examples/inspection/Review.html)。
 
-## 眉弓和眼球的局部返修
-
-[眉弓、眼眶和眼球位置](references/orbit-fit.md)按素模、去发、带发三层区分暗弧、眉线高度和眼球前凸。用[曲面与测量工具](scripts/orbit_fit.py)拟合分区后收量，分开调节眉弓过渡与眼下支撑，再从实际网格复测。下例适用于带视线、眨眼和独立眼件的联合修改。只贴眉线时用 `brow` 并按需加 `retest`。
-
-```sh
-python3 scripts/plan_parts.py face orbit brow sclera iris lashes --tags ref profile layers keys blink look retest
-python3 -m unittest discover -s tests -p 'test_orbit_fit.py'
-```
-
 ## 从中性参考到原画动作
 
 新角色在生成前先写[比例设计表](assets/templates/dimensions.csv)。[局部修改后复测](references/retest.md)说明如何按实际头高重切侧脸，分别测量颈根、发束和领口，以及用皮肤外缘复核肩肘腕。保留前后证据，`check_evidence.py` 会重读文件、比较机位和逐项容差。独立试验只共享原始素材与事先约定的目标，按组重新测量。
