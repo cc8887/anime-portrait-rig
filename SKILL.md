@@ -1,6 +1,6 @@
 ---
 name: anime-portrait-rig
-description: "根据角色设定、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。支持旧版造型回归、鼻眼颏与脸部轮廓设计、生成前比例设计、局部修改后强制复测、Image Gen 中性多视图、A Pose、独立标定、逐步布线、裸头与五官、鼻唇侧面修形、虹膜贴图、分束发型、动画色带、服饰、面部与全身绑定、原画机位拟合、单图表情手势还原和多角度验收。"
+description: "根据角色设定、拆分原画、建模视频或已有 Blender 工程制作和修正可编辑的二次元头像。支持旧版造型回归、眉弓眼眶与眼球进深校准、鼻眼颏与脸部轮廓设计、生成前比例设计、局部修改后强制复测、Image Gen 中性多视图、A Pose、独立标定、逐步布线、裸头与五官、鼻唇侧面修形、虹膜贴图、分束发型、动画色带、服饰、面部与全身绑定、原画机位拟合、单图表情手势还原和多角度验收。"
 ---
 
 # 二次元头像重建与表情绑定
@@ -28,6 +28,7 @@ description: "根据角色设定、拆分原画、建模视频或已有 Blender 
 打开[部件索引](references/components/README.md)。每次只读并执行本次改动涉及的部件说明。先写出可改区域、锁定区、参考锚点与数值单位，再编写 Blender Python。把部件分成局部函数，装配前单测边界和坐标，装配后复测相邻区域。已有工程保持原对象层级、形态键相对关系、权重与动作，按最小范围另存副本。
 
 - 头型与侧脸走[脸与下颌](references/components/face.md)、[鼻子](references/components/nose.md)、[唇缘](references/components/lips.md)。将结构错误修在控制笼上。先隐藏眉睫、眼件和描边。
+- 眉骨、眼窝或眼球位置异常时，先按[眉弓、眼眶和眼球位置](references/orbit-fit.md)隔离皮肤、眉眼和发影。分别量眉眼间距、上眶纵切面和鼻根至虹膜的深度。后收眼尾时联查斜侧远眼遮挡、闭合和复位。
 - 眼部依次处理[眼眶与眼睑](references/components/orbit.md)、[眼白](references/components/sclera.md)、[虹膜与高光](references/components/iris.md)、[睫毛](references/components/lashes.md)及[眉毛](references/components/brow.md)。眼下有圈注时单查[主脸三角布线](references/eyes.md)。
 - 口内分[口腔](references/components/cavity.md)、[牙齿](references/components/teeth.md)、[舌头](references/components/tongue.md)。[耳部](references/components/ears.md)、[肤色与贴图](references/components/skin.md)、[头发](references/components/hair.md)、[颈肩](references/components/bust.md)、[配饰](references/components/accessory.md)分开试形。最后按[变形与绑定](references/components/rig.md)联测。
 

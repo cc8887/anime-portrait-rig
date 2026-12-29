@@ -10,7 +10,7 @@ GUIDES = Path(__file__).resolve().parents[1] / "references" / "components"
 PARTS = {
     "face": ("face", "nose orbit lips ears"),
     "nose": ("face nose", "face lips"),
-    "orbit": ("face eyes orbit", "face sclera lashes"),
+    "orbit": ("face eyes orbit", "face brow sclera iris lashes"),
     "sclera": ("eyes layers sclera", "orbit iris"),
     "iris": ("eyes iris", "sclera orbit"),
     "lashes": ("eyes lashes", "orbit"),
@@ -51,6 +51,8 @@ def select(parts, extra=()):
     support = []
     if tags & {"face", "nose", "orbit", "likeness"}:
         support.append("references/face-design.md")
+    if tags & {"orbit", "brow", "sclera", "iris", "lashes"}:
+        support.append("references/orbit-fit.md")
     if tags & {"sheets", "apose", "independent"}:
         support.append("references/neutral.md")
     if tags & {"posed", "artfit", "sheets"}:
